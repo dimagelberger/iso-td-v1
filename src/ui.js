@@ -5,6 +5,7 @@ import {
   tileKey, tileToWorld, VIEW, SAVE_KEY, BEST_KEY,
 } from './constants.js';
 import { state, enemies, towers, projectiles, tileObjects, towerMeshMap, OCCUPIED } from './state.js';
+import * as THREE from 'three';
 import { Tower } from './towers.js';
 import { flashes } from './particles.js';
 import { assetManager } from './assetManager.js';
@@ -13,6 +14,10 @@ import { assetManager } from './assetManager.js';
 const hudLives    = document.getElementById('hud-lives');
 const hudGold     = document.getElementById('hud-gold');
 const hudWave     = document.getElementById('hud-wave');
+const hudKills    = document.getElementById('hud-kills');
+const hudAlive    = document.getElementById('hud-alive');
+const hudAliveWrap = document.getElementById('hud-alive-wrap');
+const tbDivAlive  = document.getElementById('tb-div-alive');
 const hudPrep     = document.getElementById('hud-prep');
 const prepBadge   = document.getElementById('prep-badge');
 const prepBar     = document.getElementById('prep-bar');
@@ -58,6 +63,12 @@ export function updateHUD() {
   hudWave.textContent  = state.wm
     ? (state.wm.waveNum > 0 ? `${state.wm.waveNum} / ${TOTAL_WAVES}` : `— / ${TOTAL_WAVES}`)
     : `— / ${TOTAL_WAVES}`;
+  if(hudKills) hudKills.textContent = state.killCount;
+  const wm = state.wm;
+  const waveActive = wm && (wm.phase === 'spawning' || wm.phase === 'clearing');
+  if(hudAliveWrap) hudAliveWrap.style.display = waveActive ? 'flex' : 'none';
+  if(tbDivAlive)   tbDivAlive.style.display   = waveActive ? ''     : 'none';
+  if(hudAlive && waveActive) hudAlive.textContent = enemies.length;
   updateTowerCards();
 }
 
@@ -67,16 +78,18 @@ export function showAnnounce(n) {
   const def = WAVE_DEFS[n - 1];
   const compParts = def.map(g => {
     const label = g.type.charAt(0).toUpperCase() + g.type.slice(1);
-    return `${g.count} ${label}`;
+    return `<span class="ws-${g.type}">${g.count} ${label}</span>`;
   });
-  waCompEl.textContent = compParts.join(' · ') + (n === TOTAL_WAVES ? '  ·  FINAL WAVE' : '');
+  waCompEl.innerHTML = compParts.join(' · ') + (n === TOTAL_WAVES ? '  ·  <span style="color:#ffcc44">FINAL WAVE</span>' : '');
   announceEl.classList.remove('show');
   void announceEl.offsetWidth;   // force reflow to restart animation
   announceEl.classList.add('show');
 }
 
 export function setWaveSub(n) {
-  waveSubEl.textContent = WAVE_DEFS[n - 1].map(g => `${g.count}× ${g.type}`).join(' · ');
+  waveSubEl.innerHTML = WAVE_DEFS[n - 1]
+    .map(g => `<span class="ws-${g.type}">${g.count}× ${g.type}</span>`)
+    .join(' <span style="color:#334">·</span> ');
 }
 
 // ── Tower info panel ──────────────────────────────────────────────────────────
@@ -133,6 +146,22 @@ export function hideInfoPanel() {
   infoPanelEl.classList.remove('show');
   state.activeTower = null;
   hideRangePreview();
+}
+
+// ── Floating popup numbers (gold / damage) ────────────────────────────────────
+export function showFloatNum(text, worldPos, color = '#ffd060') {
+  if(!state.camera || !state.renderer) return;
+  const v  = worldPos.clone().project(state.camera);
+  const sx = ( v.x *  0.5 + 0.5) * window.innerWidth;
+  const sy = (-v.y *  0.5 + 0.5) * window.innerHeight;
+  const el = document.createElement('div');
+  el.className   = 'float-num';
+  el.style.left  = sx + 'px';
+  el.style.top   = sy + 'px';
+  el.style.color = color;
+  el.textContent = text;
+  document.body.appendChild(el);
+  el.addEventListener('animationend', () => el.remove(), { once: true });
 }
 
 // ── Ghost tower (placement preview) ──────────────────────────────────────────

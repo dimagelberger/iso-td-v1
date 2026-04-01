@@ -5,7 +5,7 @@ import {
 } from './constants.js';
 import { state } from './state.js';
 import { assetManager } from './assetManager.js';
-import { updateHUD } from './ui.js';
+import { updateHUD, showFloatNum } from './ui.js';
 
 // ── Enemy ─────────────────────────────────────────────────────────────────────
 export class Enemy {
@@ -127,10 +127,11 @@ export class Enemy {
       this._dying = true; this._dyingT = 0;
       this.sprite.element.style.display = 'none';
       state.particles.emitDeathBurst(this.mesh.position);
-      state.gold      += this.reward;
+      state.gold       += this.reward;
       state.goldEarned += this.reward;
       state.killCount++;
       updateHUD();
+      showFloatNum('+' + this.reward + 'g', this.mesh.position);
     }
   }
 

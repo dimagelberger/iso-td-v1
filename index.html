@@ -154,6 +154,25 @@
       color: #ffcc88; opacity: 0.85;
     }
 
+    /* ── Floating numbers (gold / damage popups) ─────────────────────────── */
+    @keyframes floatUp {
+      0%   { opacity: 1; transform: translate(-50%, 0px); }
+      100% { opacity: 0; transform: translate(-50%, -38px); }
+    }
+    .float-num {
+      position: fixed; pointer-events: none; z-index: 60;
+      font-family: monospace; font-weight: bold; font-size: 13px;
+      animation: floatUp 0.75s ease-out forwards;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.9);
+      white-space: nowrap;
+    }
+
+    /* ── Wave sub — enemy type color chips ───────────────────────────────── */
+    .ws-normal { color: #E24B4A; }
+    .ws-fast   { color: #EF9F27; }
+    .ws-tank   { color: #8880e8; }
+    .ws-boss   { color: #cc44ff; }
+
     /* ── Debug info ───────────────────────────────────────────────────────── */
     #info {
       position: absolute; bottom: 12px; left: 12px;
@@ -262,6 +281,16 @@
       <span class="tb-stat">
         <span class="tb-lbl">WAVE</span>
         <span id="hud-wave" class="tb-val" style="color:#667;font-size:14px">— / 12</span>
+      </span>
+      <div class="tb-div"></div>
+      <span class="tb-stat">
+        <span class="tb-icon" style="color:#778">☠</span>
+        <span id="hud-kills" class="tb-val" style="color:#889;font-size:14px">0</span>
+      </span>
+      <div class="tb-div" id="tb-div-alive" style="display:none"></div>
+      <span class="tb-stat" id="hud-alive-wrap" style="display:none">
+        <span class="tb-lbl">ALIVE</span>
+        <span id="hud-alive" class="tb-val" style="color:#ee8844;font-size:14px">0</span>
       </span>
       <div id="prep-badge">
         <span id="prep-lbl">PREP</span>
