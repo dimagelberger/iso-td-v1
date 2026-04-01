@@ -5,7 +5,6 @@ import {
   tileKey, tileToWorld, VIEW, SAVE_KEY, BEST_KEY,
 } from './constants.js';
 import { state, enemies, towers, projectiles, tileObjects, towerMeshMap, OCCUPIED } from './state.js';
-import * as THREE from 'three';
 import { Tower } from './towers.js';
 import { flashes } from './particles.js';
 import { assetManager } from './assetManager.js';
